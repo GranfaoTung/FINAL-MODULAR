@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>PanAl v12.5 — Sistema de Producción</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+<link rel="stylesheet" href="css/variables.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/animations.css">
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- GLOBAL UI                                                  -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div id="toast" class="toast"></div>
+<div id="loading" class="loading"><div class="spinner"></div></div>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- APP SHELL                                                  -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div id="app">
+
+  <!-- ─── SCREEN: SETUP ─────────────────────────────────────── -->
+  <div id="screen-setup" class="screen active">
+    <div class="setup-container">
+      <div class="brand animate-fadeIn">
+        <div class="brand__logo">
+          <img src="assets/logo.png" alt="PanAl" onerror="this.style.display='none'; this.parentElement.innerHTML='🍯'">
+        </div>
+        <div class="brand__info">
+          <h1>PanAl</h1>
+          <div class="brand__version">v12.5</div>
+        </div>
+      </div>
+      
+      <div class="card-grid" style="max-width: 600px; margin: 0 auto;">
+        <div class="card card--color-1">
+          <h2 class="card__title">🚀 Bienvenido</h2>
+          <p class="card__text">
+            Configura tu sistema de producción en 3 simples pasos. Conecta con Supabase para comenzar.
+          </p>
+          <div class="steps">
+            <div class="step">
+              <span class="step__num">1</span>
+              <span>Crea tu proyecto en <strong>supabase.com</strong></span>
+            </div>
+            <div class="step">
+              <span class="step__num">2</span>
+              <span>Ejecuta el SQL de configuración</span>
+            </div>
+            <div class="step">
+              <span class="step__num">3</span>
+              <span>Conecta con tus credenciales</span>
+            </div>
+          </div>
+          <button class="btn btn--primary btn--full" onclick="UI.openModal('modal-config')">
+            Conectar Supabase →
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── SCREEN: LOGIN ─────────────────────────────────────── -->
+  <div id="screen-login" class="screen">
+    <div class="login-container">
+      <div class="brand__logo brand__logo--large">
+        <img src="assets/logo.png" alt="PanAl" onerror="this.style.display='none'; this.parentElement.innerHTML='🍯'">
+      </div>
+      <h2 class="login__title">Ingresar</h2>
+      <p class="login__subtitle">Ingresá tu PIN de 4 dígitos</p>
+      
+      <div class="pin-dots" id="pin-dots">
+        <div class="pin-dot" data-index="0"></div>
+        <div class="pin-dot" data-index="1"></div>
+        <div class="pin-dot" data-index="2"></div>
+        <div class="pin-dot" data-index="3"></div>
+      </div>
+      
+      <div class="numpad" id="numpad">
+        <button class="numpad-key" data-val="1">1</button>
+        <button class="numpad-key" data-val="2">2</button>
+        <button class="numpad-key" data-val="3">3</button>
+        <button class="numpad-key" data-val="4">4</button>
+        <button class="numpad-key" data-val="5">5</button>
+        <button class="numpad-key" data-val="6">6</button>
+        <button class="numpad-key" data-val="7">7</button>
+        <button class="numpad-key" data-val="8">8</button>
+        <button class="numpad-key" data-val="9">9</button>
+        <button class="numpad-key numpad-key--action" data-val="cfg">⚙️</button>
+        <button class="numpad-key" data-val="0">0</button>
+        <button class="numpad-key numpad-key--action" data-val="del">⌫</button>
+      </div>
+      
+      <div id="login-error" class="login__error"></div>
+    </div>
+  </div>
+
+  <!-- ─── SCREEN: EMPLEADO ──────────────────────────────────── -->
+  <div id="screen-empleado" class="screen">
+    <header class="screen-header">
+      <div>
+        <h2 class="screen-header__title">Mis Rollos</h2>
+        <p class="screen-header__subtitle" id="emp-nombre">Cargando...</p>
+      </div>
+      <button class="btn btn--secondary" onclick="App.logout()">Salir</button>
+    </header>
+    
+    <!-- Stats -->
+    <div class="card-grid card-grid--3">
+      <div class="stat-card stat-card--1">
+        <div class="stat-card__icon">⏳</div>
+        <div class="stat-card__label">Pendientes</div>
+        <div class="stat-card__value" id="emp-pendientes">0</div>
+      </div>
+      <div class="stat-card stat-card--2">
+        <div class="stat-card__icon">✓</div>
+        <div class="stat-card__label">Aprobados</div>
+        <div class="stat-card__value" id="emp-aprobados">0</div>
+      </div>
+      <div class="stat-card stat-card--3">
+        <div class="stat-card__icon">✗</div>
+        <div class="stat-card__label">Rechazados</div>
+        <div class="stat-card__value" id="emp-rechazados">0</div>
+      </div>
+    </div>
+    
+    <!-- Rollos Grid -->
+    <div class="card card--color-4 full-width">
+      <h3 class="card__title">📦 Cargar Rollos</h3>
+      <div class="card-grid" id="rollos-grid"></div>
+    </div>
+    
+    <!-- Historial -->
+    <div class="card card--color-5 full-width">
+      <h3 class="card__title">📋 Historial Reciente</h3>
+      <div class="historial-list" id="emp-historial"></div>
+    </div>
+  </div>
+
+  <!-- ─── SCREEN: CAPATAZ ───────────────────────────────────── -->
+  <div id="screen-capataz" class="screen">
+    <header class="screen-header">
+      <div>
+        <h2 class="screen-header__title">Panel Capataz</h2>
+        <p class="screen-header__subtitle" id="cap-nombre">Cargando...</p>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn--secondary" onclick="UI.openModal('modal-asignar')">➕ Asignar</button>
+        <button class="btn btn--secondary" onclick="App.logout()">Salir</button>
+      </div>
+    </header>
+    
+    <!-- Tabs -->
+    <div class="tab-bar">
+      <button class="tab-btn active" onclick="Capataz.tab('aprobar', this)">📋 Aprobar</button>
+      <button class="tab-btn" onclick="Capataz.tab('asignar', this)">➕ Asignar</button>
+      <button class="tab-btn" onclick="Capataz.tab('empleados', this)">👥 Empleados</button>
+    </div>
+    
+    <!-- Tab: Aprobar -->
+    <div id="cap-tab-aprobar" class="tab-panel active">
+      <div class="filter-bar">
+        <button class="btn btn--sm active" onclick="Capataz.filtro('pendiente')" id="cap-f-pend">⏳ Pendientes</button>
+        <button class="btn btn--sm" onclick="Capataz.filtro('aprobado')" id="cap-f-apro">✓ Aprobados</button>
+        <button class="btn btn--sm" onclick="Capataz.filtro('rechazado')" id="cap-f-rech">✗ Rechazados</button>
+      </div>
+      <div class="card-grid" id="cap-lista"></div>
+    </div>
+    
+    <!-- Tab: Asignar -->
+    <div id="cap-tab-asignar" class="tab-panel">
+      <div class="card-grid card-grid--2">
+        <div class="card card--color-6">
+          <h3 class="card__title">Asignar Rollo</h3>
+          <div class="field">
+            <label class="field__label">Empleado</label>
+            <select class="field__select" id="cap-sel-empleado"></select>
+          </div>
+          <div class="field">
+            <label class="field__label">Tamaño</label>
+            <select class="field__select" id="cap-sel-tamano"></select>
+          </div>
+          <div class="field">
+            <label class="field__label">Cantidad</label>
+            <input class="field__input" type="number" id="cap-cantidad" value="1" min="1" max="50">
+          </div>
+          <button class="btn btn--primary btn--full" onclick="Capataz.asignar()">Asignar Rollos</button>
+        </div>
+        
+        <div class="card card--color-7">
+          <h3 class="card__title">Últimas Asignaciones</h3>
+          <div class="historial-list" id="cap-ultimas"></div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Tab: Empleados -->
+    <div id="cap-tab-empleados" class="tab-panel">
+      <div class="card-grid card-grid--2">
+        <div class="card card--color-8">
+          <h3 class="card__title">Nuevo Empleado</h3>
+          <div class="field">
+            <label class="field__label">Nombre</label>
+            <input class="field__input" id="cap-new-nombre" placeholder="Juan Pérez">
+          </div>
+          <div class="field">
+            <label class="field__label">Teléfono</label>
+            <input class="field__input" id="cap-new-tel" placeholder="5491122334455">
+          </div>
+          <button class="btn btn--primary btn--full" onclick="Capataz.crearEmpleado()">Generar PIN</button>
+          <div id="cap-pin-result" class="pin-result" style="display: none;">
+            <div class="pin-result__num" id="cap-pin-num"></div>
+            <div class="pin-result__label">Guarda este PIN</div>
+          </div>
+        </div>
+        
+        <div class="card card--color-9">
+          <h3 class="card__title">Empleados Recientes</h3>
+          <div class="empleados-list" id="cap-emp-lista"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── SCREEN: DUEÑO ─────────────────────────────────────── -->
+  <div id="screen-dueno" class="screen">
+    <header class="screen-header">
+      <div>
+        <h2 class="screen-header__title">Dashboard Dueño</h2>
+        <p class="screen-header__subtitle" id="dueno-nombre">Cargando...</p>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn--whatsapp" onclick="Reports.shareWhatsApp('resumen')">📱 WhatsApp</button>
+        <button class="btn btn--email" onclick="Reports.shareEmail('resumen')">✉️ Email</button>
+        <button class="btn btn--secondary" onclick="App.logout()">Salir</button>
+      </div>
+    </header>
+    
+    <!-- Stats -->
+    <div class="card-grid card-grid--6">
+      <div class="stat-card stat-card--1">
+        <div class="stat-card__icon">📦</div>
+        <div class="stat-card__label">Rollos Hoy</div>
+        <div class="stat-card__value" id="dueno-hoy">0</div>
+      </div>
+      <div class="stat-card stat-card--2">
+        <div class="stat-card__icon">📊</div>
+        <div class="stat-card__label">Este Mes</div>
+        <div class="stat-card__value" id="dueno-mes">0</div>
+      </div>
+      <div class="stat-card stat-card--3">
+        <div class="stat-card__icon">⏳</div>
+        <div class="stat-card__label">Pendientes</div>
+        <div class="stat-card__value" id="dueno-pend">0</div>
+      </div>
+      <div class="stat-card stat-card--4">
+        <div class="stat-card__icon">👥</div>
+        <div class="stat-card__label">Empleados</div>
+        <div class="stat-card__value" id="dueno-emps">0</div>
+      </div>
+      <div class="stat-card stat-card--5">
+        <div class="stat-card__icon">💰</div>
+        <div class="stat-card__label">Total Estimado</div>
+        <div class="stat-card__value" id="dueno-total">$0</div>
+      </div>
+      <div class="stat-card stat-card--6" onclick="UI.openModal('modal-adelanto')" style="cursor: pointer;">
+        <div class="stat-card__icon">💸</div>
+        <div class="stat-card__label">Adelantos</div>
+        <div class="stat-card__value" id="dueno-adelantos">$0</div>
+      </div>
+    </div>
+    
+    <!-- Tabs -->
+    <div class="tab-bar">
+      <button class="tab-btn active" onclick="Dueno.tab('overview', this)">📊 Overview</button>
+      <button class="tab-btn" onclick="Dueno.tab('aprobar', this)">✅ Aprobar</button>
+      <button class="tab-btn" onclick="Dueno.tab('liquidacion', this)">💰 Liquidación</button>
+      <button class="tab-btn" onclick="Dueno.tab('empleados', this)">👥 Empleados</button>
+      <button class="tab-btn" onclick="Dueno.tab('precios', this)">🏷️ Precios</button>
+      <button class="tab-btn" onclick="Dueno.tab('produccion', this)">📈 Producción</button>
+    </div>
+    
+    <!-- Tab: Overview -->
+    <div id="dueno-tab-overview" class="tab-panel active">
+      <div class="card-grid card-grid--2">
+        <div class="card card--color-1">
+          <h3 class="card__title">📦 Por Tamaño</h3>
+          <div class="chart-container">
+            <canvas id="chart-tamanos"></canvas>
+          </div>
+        </div>
+        <div class="card card--color-2">
+          <h3 class="card__title">👥 Por Empleado</h3>
+          <div class="chart-container">
+            <canvas id="chart-empleados"></canvas>
+          </div>
+        </div>
+      </div>
+      
+      <div class="card card--color-3 full-width">
+        <h3 class="card__title">⚠️ Alertas</h3>
+        <div id="dueno-alertas"></div>
+      </div>
+    </div>
+    
+    <!-- Tab: Aprobar -->
+    <div id="dueno-tab-aprobar" class="tab-panel">
+      <div class="card-grid" id="dueno-lista-aprobaciones"></div>
+    </div>
+    
+    <!-- Tab: Liquidación -->
+    <div id="dueno-tab-liquidacion" class="tab-panel">
+      <div class="card-grid card-grid--2">
+        <div class="card card--color-4">
+          <h3 class="card__title">Período de Liquidación</h3>
+          <div class="field-row">
+            <div class="field">
+              <label class="field__label">Desde</label>
+              <input class="field__input" type="date" id="liq-desde">
+            </div>
+            <div class="field">
+              <label class="field__label">Hasta</label>
+              <input class="field__input" type="date" id="liq-hasta">
+            </div>
+          </div>
+          <div class="btn-group">
+            <button class="btn btn--primary" onclick="Dueno.calcularLiquidacion()">🧮 Calcular</button>
+            <button class="btn btn--secondary" onclick="UI.openModal('modal-adelanto')">➕ Adelanto</button>
+            <button class="btn btn--secondary" onclick="UI.openModal('modal-retencion')">➖ Retención</button>
+          </div>
+        </div>
+        
+        <div class="card card--color-5">
+          <h3 class="card__title">Enviar Reporte</h3>
+          <div class="btn-group-vertical">
+            <button class="btn btn--whatsapp" onclick="Reports.shareWhatsApp('liquidacion')">
+              📱 WhatsApp
+            </button>
+            <button class="btn btn--email" onclick="Reports.shareEmail('liquidacion')">
+              ✉️ Email
+            </button>
+            <button class="btn btn--secondary" onclick="Reports.downloadPDF('liquidacion')">
+              📄 Descargar PDF
+            </button>
+          </div>
+        </div>
+      </div>
+      
+      <div class="card card--color-6 full-width">
+        <h3 class="card__title">Resultados de Liquidación</h3>
+        <div id="dueno-liq-resultados">
+          <p class="empty-text">Selecciona un período y calcula para ver los resultados</p>
+        </div>
+      </div>
+      
+      <div class="card card--color-7 full-width">
+        <h3 class="card__title">💵 Movimientos</h3>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Empleado</th>
+                <th>Tipo</th>
+                <th>Monto</th>
+                <th>Fecha</th>
+              </tr>
+            </thead>
+            <tbody id="dueno-movimientos"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Tab: Empleados -->
+    <div id="dueno-tab-empleados" class="tab-panel">
+      <div class="actions-bar">
+        <button class="btn btn--primary" onclick="UI.openModal('modal-nuevo-empleado')">➕ Nuevo Empleado</button>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Nombre</th>
+              <th>PIN</th>
+              <th>Rol</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="dueno-tabla-empleados"></tbody>
+        </table>
+      </div>
+    </div>
+    
+    <!-- Tab: Precios -->
+    <div id="dueno-tab-precios" class="tab-panel">
+      <div class="actions-bar">
+        <button class="btn btn--primary" onclick="UI.openModal('modal-nuevo-precio')">➕ Nuevo Tamaño</button>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Tamaño</th>
+              <th>Precio Base</th>
+              <th>Umbral Bonus</th>
+              <th>Bonus %</th>
+              <th>Con Bonus</th>
+            </tr>
+          </thead>
+          <tbody id="dueno-tabla-precios"></tbody>
+        </table>
+      </div>
+    </div>
+    
+    <!-- Tab: Producción -->
+    <div id="dueno-tab-produccion" class="tab-panel">
+      <div class="card card--color-8">
+        <div class="field-row">
+          <div class="field">
+            <label class="field__label">Desde</label>
+            <input class="field__input" type="date" id="prod-desde" onchange="Dueno.cargarProduccion()">
+          </div>
+          <div class="field">
+            <label class="field__label">Hasta</label>
+            <input class="field__input" type="date" id="prod-hasta" onchange="Dueno.cargarProduccion()">
+          </div>
+        </div>
+      </div>
+      
+      <div class="card-grid card-grid--2">
+        <div class="card card--color-9">
+          <h3 class="card__title">Evolución Diaria</h3>
+          <div class="chart-container">
+            <canvas id="chart-evolucion"></canvas>
+          </div>
+        </div>
+        <div class="card card--color-10">
+          <h3 class="card__title">Ranking Empleados</h3>
+          <div class="chart-container">
+            <canvas id="chart-ranking"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- #app -->
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- MODALES                                                    -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+
+<!-- Config -->
+<div class="modal-overlay" id="modal-config">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2 class="modal-title">⚙️ Conectar Supabase</h2>
+      <button class="modal-close" onclick="UI.closeModal('modal-config')">✕</button>
+    </div>
+    <div class="field">
+      <label class="field__label">URL del Proyecto</label>
+      <input class="field__input" id="cfg-url" placeholder="https://xxx.supabase.co">
+    </div>
+    <div class="field">
+      <label class="field__label">Anon Key</label>
+      <input class="field__input" id="cfg-key" placeholder="eyJh...">
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn--secondary" onclick="UI.closeModal('modal-config')">Cancelar</button>
+      <button class="btn btn--primary" onclick="App.saveConfig()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Asignar -->
+<div class="modal-overlay" id="modal-asignar">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2 class="modal-title">➕ Asignar Rollo</h2>
+      <button class="modal-close" onclick="UI.closeModal('modal-asignar')">✕</button>
+    </div>
+    <div class="field">
+      <label class="field__label">Empleado</label>
+      <select class="field__select" id="modal-asignar-emp"></select>
+    </div>
+    <div class="field">
+      <label class="field__label">Tamaño</label>
+      <select class="field__select" id="modal-asignar-tam"></select>
+    </div>
+    <div class="field">
+      <label class="field__label">Cantidad</label>
+      <input class="field__input" type="number" id="modal-asignar-cant" value="1" min="1">
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn--secondary" onclick="UI.closeModal('modal-asignar')">Cancelar</button>
+      <button class="btn btn--primary" onclick="Capataz.asignarModal()">Asignar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Nuevo Empleado -->
+<div class="modal-overlay" id="modal-nuevo-empleado">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2 class="modal-title">👤 Nuevo Empleado</h2>
+      <button class="modal-close" onclick="UI.closeModal('modal-nuevo-empleado')">✕</button>
+    </div>
+    <div class="field">
+      <label class="field__label">Nombre</label>
+      <input class="field__input" id="modal-emp-nombre" placeholder="Juan Pérez">
+    </div>
+    <div class="field">
+      <label class="field__label">Rol</label>
+      <select class="field__select" id="modal-emp-rol">
+        <option value="EMPLEADO">Empleado</option>
+        <option value="CAPATAZ">Capataz</option>
+        <option value="DUENO">Dueño</option>
+      </select>
+    </div>
+    <div class="field">
+      <label class="field__label">Teléfono</label>
+      <input class="field__input" id="modal-emp-tel" placeholder="5491122334455">
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn--secondary" onclick="UI.closeModal('modal-nuevo-empleado')">Cancelar</button>
+      <button class="btn btn--primary" onclick="Dueno.crearEmpleado()">Crear</button>
+    </div>
+  </div>
+</div>
+
+<!-- Nuevo Precio -->
+<div class="modal-overlay" id="modal-nuevo-precio">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2 class="modal-title">🏷️ Nuevo Tamaño</h2>
+      <button class="modal-close" onclick="UI.closeModal('modal-nuevo-precio')">✕</button>
+    </div>
+    <div class="field">
+      <label class="field__label">Tamaño</label>
+      <input class="field__input" id="modal-precio-tamano" placeholder="25 x 35 cm">
+    </div>
+    <div class="field">
+      <label class="field__label">Precio Base</label>
+      <input class="field__input" type="number" id="modal-precio-base" placeholder="3200">
+    </div>
+    <div class="field">
+      <label class="field__label">Umbral Bonus</label>
+      <input class="field__input" type="number" id="modal-precio-umbral" value="6">
+    </div>
+    <div class="field">
+      <label class="field__label">Bonus %</label>
+      <input class="field__input" type="number" id="modal-precio-bonus" value="17" step="0.1">
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn--secondary" onclick="UI.closeModal('modal-nuevo-precio')">Cancelar</button>
+      <button class="btn btn--primary" onclick="Dueno.guardarPrecio()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Adelanto -->
+<div class="modal-overlay" id="modal-adelanto">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2 class="modal-title">➕ Registrar Adelanto</h2>
+      <button class="modal-close" onclick="UI.closeModal('modal-adelanto')">✕</button>
+    </div>
+    <div class="field">
+      <label class="field__label">Empleado</label>
+      <select class="field__select" id="modal-ad-empleado"></select>
+    </div>
+    <div class="field">
+      <label class="field__label">Monto</label>
+      <input class="field__input" type="number" id="modal-ad-monto" placeholder="5000">
+    </div>
+    <div class="field">
+      <label class="field__label">Descripción</label>
+      <input class="field__input" id="modal-ad-desc" placeholder="Adelanto viático">
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn--secondary" onclick="UI.closeModal('modal-adelanto')">Cancelar</button>
+      <button class="btn btn--primary" onclick="Dueno.guardarAdelanto()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Retención -->
+<div class="modal-overlay" id="modal-retencion">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2 class="modal-title">➖ Registrar Retención</h2>
+      <button class="modal-close" onclick="UI.closeModal('modal-retencion')">✕</button>
+    </div>
+    <div class="field">
+      <label class="field__label">Empleado</label>
+      <select class="field__select" id="modal-ret-empleado"></select>
+    </div>
+    <div class="field">
+      <label class="field__label">Monto</label>
+      <input class="field__input" type="number" id="modal-ret-monto" placeholder="2000">
+    </div>
+    <div class="field">
+      <label class="field__label">Motivo</label>
+      <input class="field__input" id="modal-ret-motivo" placeholder="Material roto">
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn--secondary" onclick="UI.closeModal('modal-retencion')">Cancelar</button>
+      <button class="btn btn--danger" onclick="Dueno.guardarRetencion()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Report Preview -->
+<div class="modal-overlay" id="modal-report">
+  <div class="modal-content modal-content--large">
+    <div class="modal-header">
+      <h2 class="modal-title">Vista Previa del Informe</h2>
+      <button class="modal-close" onclick="UI.closeModal('modal-report')">✕</button>
+    </div>
+    <div id="report-content" class="report-preview"></div>
+    <div class="modal-footer">
+      <button class="btn btn--whatsapp" onclick="Reports.sendWhatsApp()">📱 WhatsApp</button>
+      <button class="btn btn--email" onclick="Reports.sendEmail()">✉️ Email</button>
+      <button class="btn btn--secondary" onclick="Reports.downloadPDF()">📄 PDF</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- SCRIPTS                                                    -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<script src="js/core/db.js"></script>
+<script src="js/core/ui.js"></script>
+<script src="js/core/auth.js"></script>
+<script src="js/screens/login.js"></script>
+<script src="js/screens/empleado.js"></script>
+<script src="js/screens/capataz.js"></script>
+<script src="js/screens/dueno.js"></script>
+<script src="js/reports/index.js"></script>
+<script src="js/app.js"></script>
+
+</body>
+</html>

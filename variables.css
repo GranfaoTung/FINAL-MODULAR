@@ -1,0 +1,79 @@
+/* ═══════════════════════════════════════════════════════════════
+   PANAL v12.5 - DESIGN TOKENS
+═══════════════════════════════════════════════════════════════ */
+
+:root {
+  /* ─── BACKGROUNDS PASTEL ─────────────────────────────────── */
+  --bg-primary: #E8F4F8;
+  --bg-secondary: #E0F2E9;
+  --bg-tertiary: #FFF8E7;
+  --bg-gradient: linear-gradient(135deg, #E8F4F8 0%, #E0F2E9 50%, #FFF8E7 100%);
+  
+  /* ─── SUPERFICIES ────────────────────────────────────────── */
+  --surface: rgba(255, 255, 255, 0.85);
+  --surface-solid: #FFFFFF;
+  --surface-hover: rgba(255, 255, 255, 0.95);
+  
+  /* ─── 10 COLORES ÚNICOS PARA TARJETAS ────────────────────── */
+  --accent-1: #F4D03F;   /* Amarillo logo */
+  --accent-2: #E8674A;   /* Coral */
+  --accent-3: #58D68D;   /* Verde */
+  --accent-4: #5DADE2;   /* Azul */
+  --accent-5: #AF7AC5;   /* Púrpura */
+  --accent-6: #F39C12;   /* Naranja */
+  --accent-7: #1ABC9C;   /* Turquesa */
+  --accent-8: #E74C3C;   /* Rojo */
+  --accent-9: #3498DB;   /* Azul fuerte */
+  --accent-10: #9B59B6;  /* Violeta */
+  
+  /* ─── ESTADOS ────────────────────────────────────────────── */
+  --success: #27AE60;
+  --warning: #F39C12;
+  --danger: #E74C3C;
+  --info: #3498DB;
+  
+  /* ─── TEXTO ──────────────────────────────────────────────── */
+  --text-primary: #2C3E50;
+  --text-secondary: #5D6D7E;
+  --text-muted: #95A5A6;
+  --text-light: #FFFFFF;
+  
+  /* ─── BORDES Y SOMBRAS ───────────────────────────────────── */
+  --border: rgba(44, 62, 80, 0.1);
+  --border-strong: rgba(44, 62, 80, 0.2);
+  
+  --shadow-sm: 0 2px 8px rgba(44, 62, 80, 0.06);
+  --shadow-md: 0 8px 24px rgba(44, 62, 80, 0.08);
+  --shadow-lg: 0 16px 48px rgba(44, 62, 80, 0.12);
+  --shadow-glow: 0 0 20px rgba(244, 208, 63, 0.3);
+  
+  /* ─── ESPACIADO ──────────────────────────────────────────── */
+  --space-xs: 0.25rem;   /* 4px */
+  --space-sm: 0.5rem;    /* 8px */
+  --space-md: 1rem;      /* 16px */
+  --space-lg: 1.5rem;    /* 24px */
+  --space-xl: 2rem;      /* 32px */
+  --space-xxl: 3rem;     /* 48px */
+  
+  /* ─── BORDES REDONDEADOS ─────────────────────────────────── */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-full: 9999px;
+  
+  /* ─── TIPOGRAFÍA ─────────────────────────────────────────── */
+  --font-display: 'Syne', sans-serif;
+  --font-body: 'DM Sans', sans-serif;
+  
+  /* ─── TRANSICIONES ───────────────────────────────────────── */
+  --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-normal: 250ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-slow: 400ms cubic-bezier(0.4, 0, 0.2, 1);
+  
+  /* ─── Z-INDEX ────────────────────────────────────────────── */
+  --z-toast: 9999;
+  --z-modal: 1000;
+  --z-loading: 9998;
+  --z-header: 100;
+}
